@@ -15,12 +15,10 @@ from src.models import (
     StudentSearchResults,
 )
 
-
-
-
-
-# we how much that intersection represent from all there union percentage 
+# we how much that intersection represent from all there union percentage
 # the intersection between the truth and our result thats the iou
+
+
 def _iou(
     start1: int, end1: int, start2: int, end2: int
 ) -> float:
@@ -46,9 +44,11 @@ def _iou(
         return 0.0
     return intersection / union
 
-# check if we  found the truth source in retrieved files yes or no 
-# first by path 
+# check if we  found the truth source in retrieved files yes or no
+# first by path
 # or by charcter inter more than  0.05
+
+
 def _source_is_found(
     truth: MinimalSource,
     retrieved: List[MinimalSource],
@@ -75,8 +75,10 @@ def _source_is_found(
         for r in retrieved
     )
 
-# calcuate how many soucre truth *(MinimalSource) exist in our List[MinimalSource] for one quesstion 
-# and devided it by the len of our results 
+# calculate how many truth sources exist in our retrieved list for one question
+# and divide it by the len of truth sources
+
+
 def recall_at_k(
     truth_sources: List[MinimalSource],
     retrieved: List[MinimalSource],
@@ -130,11 +132,10 @@ def run_evaluate(
         print(f"Error reading evaluation data: {e}")
         return
 
-    #truth_map = {
-    #"q1": [source_A, source_B],
-    #"q3": [source_C]
-    # for anunswered question its skipped
-
+    # truth_map = {
+    # "q1": [source_A, source_B],
+    # "q3": [source_C]
+    # for unanswered question its skipped
 
     truth_map: dict[str, List[MinimalSource]] = {
         q.question_id: q.sources

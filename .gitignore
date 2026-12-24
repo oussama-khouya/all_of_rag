@@ -1,0 +1,50 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# mypy / flake8
+.mypy_cache/
+.flake8
+
+# Data and model weights (too large for git)
+data/
+*.pkl
+*.pickle
+
+# Model weights
+models/
+*.bin
+*.safetensors
+*.gguf
+
+# Outputs
+output/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Moulinette
+moulinette*
+exams/
+
+# Zip files
+*.zip
+
+# PDF files
+*.pdf
+
+# Misc
+datasets_public/

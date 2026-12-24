@@ -19,14 +19,15 @@ from src.models import (
 )
 
 # Lazy-loaded globals so the model is only loaded when needed
-# we don't to load it for every question 
+# we don't to load it for every question
 _model: Optional[object] = None
 _tokenizer: Optional[object] = None
 
 MODEL_NAME = "Qwen/Qwen3-0.6B"
 MAX_NEW_TOKENS_Gen = 260
 MAX_CONTEXT_CHARS = 5222  # how much context text to feed the model
-# cause the model have context window limit 
+# cause the model have context window limit
+
 
 # here we load the qwen model and its tokenizer from huggingface_transformers
 def _load_model() -> Tuple[object, object]:
@@ -51,7 +52,9 @@ def _load_model() -> Tuple[object, object]:
     print("Model loaded.")
     return _tokenizer, _model
 
-# read the retriaved chunks thats the context we build ad return 
+# read the retriaved chunks thats the context we build ad return
+
+
 def _build_context(sources: List[MinimalSource]) -> str:
     """Build context text from retrieved sources.
 
@@ -85,12 +88,14 @@ def _build_context(sources: List[MinimalSource]) -> str:
 
     return "\n\n".join(context_parts)
 
-#the model returns 
+# the model returns
 # <think>
-#I should inspect the code.
-#The function returns 10.
-#</think>
+# I should inspect the code.
+# The function returns 10.
+# </think>
 # so we should remove that and let only the answer
+
+
 def _strip_think_tags(text: str) -> str:
     """Remove <think>...</think> blocks from model output.
 
@@ -100,13 +105,8 @@ def _strip_think_tags(text: str) -> str:
     Returns:
         Cleaned text.
     """
-    
-    
-    #re.sub(pattern, replacement, text)
+    # re.sub(pattern, replacement, text)
     return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
-
-
-
 
 
 # it return the answer  for one question
@@ -155,7 +155,7 @@ def generate_answer(
         enable_thinking=False,
     )
 
-    inputs : dict = tokenizer(  # type: ignore
+    inputs: dict = tokenizer(  # type: ignore
         input_text_format, return_tensors="pt"
     )
 
@@ -167,12 +167,13 @@ def generate_answer(
 
     # Generate
     import torch
-    with torch.no_grad(): # : A context manager that temporarily deactivates the gradient calculation engine in PyTorch 
-        #you aren't updating the model's weights, you do not need to calculate gradients. Turning them off dramatically reduces memory usage (RAM/VRAM) 
+    # Context manager that temporarily disables gradient calculation in PyTorch
+    # since we aren't updating weights, turning it off reduces memory usage
+    with torch.no_grad():
         outputs = model.generate(  # type: ignore
-            **inputs, #Python's dictionary unpacking operator.
+            **inputs,  # Python's dictionary unpacking operator.
             max_new_tokens=MAX_NEW_TOKENS_Gen,
-            do_sample=False, # greedy decoding
+            do_sample=False,  # greedy decoding
         )
 
         """
@@ -181,7 +182,8 @@ def generate_answer(
         """
 
     # Decode only the new tokens
-    input_len = inputs["input_ids"].shape[1] # RETURNS the size of size of input ids (we need to know where the original prompt ends and the generated answer begins.)
+    # input_ids length tells us where the prompt ends and generated answer begins
+    input_len = inputs["input_ids"].shape[1]
     answer_tokens = outputs[0][input_len:]
     answer = tokenizer.decode(  # type: ignore
         answer_tokens, skip_special_tokens=True
@@ -191,7 +193,6 @@ def generate_answer(
     answer = _strip_think_tags(answer)
 
     return answer.strip() if answer.strip() else "No answer generated."
-
 
 
 # generate an answer for an entire data set of questions from student search results
@@ -237,8 +238,3 @@ def run_answer_dataset(
     with open(out_file, "w", encoding="utf-8") as f:
         f.write(output.model_dump_json(indent=2))
     print(f"Saved student_search_results_and_answer to {out_file}")
-
-
-
-
-

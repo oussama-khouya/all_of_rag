@@ -1,27 +1,27 @@
-#here we split the corpus into chuncks max_chunck_character is 2000
+# here we split the corpus into chuncks max_chunck_character is 2000
 
 import re
-from typing import List , Tuple
+from typing import List, Tuple
 
 
-chunk = Tuple[str, int , int , str]
+chunk = Tuple[str, int, int, str]
 
-def read_file(file_path : str) -> str:
+
+def read_file(file_path: str) -> str:
 
     with open(file_path, "r", encoding="utf-8") as f:
         return f.read()
-    
 
 
-#re.compile(pattern, flags=0) turn it into a regex object 
-#to search for that pattern
+# re.compile(pattern, flags=0) turn it into a regex object
+# to search for that pattern
 
 
-#pattern.finditer(text) = find every match in the text, one by one.
-#match.start() = tell me where that match starts.
+# pattern.finditer(text) = find every match in the text, one by one.
+# match.start() = tell me where that match starts.
 
 
-# return a list of int that containes where each code or doc sperate 
+# return a list of int that containes where each code or doc sperate
 # positions = [0, 10, 15, 22, len(text)]
 def _find_boundaries(text: str, is_python: bool) -> List[int]:
     if is_python:
@@ -40,11 +40,13 @@ def _find_boundaries(text: str, is_python: bool) -> List[int]:
     return positions
 
 
-# we build a function that split large blocks 
-# that exside the max chunk size 
+# we build a function that split large blocks
+# that exside the max chunk size
 # split it a new line to not split in the middle of the line
 
-def _split_large_block(file_path: str, text: str, start: int, end: int, max_size: int) -> List[chunk]:
+def _split_large_block(
+    file_path: str, text: str, start: int, end: int, max_size: int
+) -> List[chunk]:
     """Split a block that exceeds max_size on line boundaries.
 
     Args:
@@ -62,7 +64,7 @@ def _split_large_block(file_path: str, text: str, start: int, end: int, max_size
     while current_start < end:
         current_end = min(current_start + max_size, end)
         if current_end < end:
-            #searching for the last newline
+            # searching for the last newline
             newline = text.rfind("\n", current_start, current_end)
             if newline > current_start:
                 current_end = newline + 1
@@ -71,10 +73,9 @@ def _split_large_block(file_path: str, text: str, start: int, end: int, max_size
     return chunks
 
 
-
-#chunk the file  
-#combine small blocks into one 
-# and split large ones into seprated chunks 
+# chunk the file
+# combine small blocks into one
+# and split large ones into seprated chunks
 
 def chunk_file(file_path: str, text: str, max_size: int) -> List[chunk]:
     """Split a file into chunks that fit within max_size.
@@ -90,7 +91,7 @@ def chunk_file(file_path: str, text: str, max_size: int) -> List[chunk]:
     Returns:
         List of Chunk tuples.
     """
-    #empty text
+    # empty text
     if not text:
         return []
 
@@ -111,12 +112,12 @@ def chunk_file(file_path: str, text: str, max_size: int) -> List[chunk]:
     for i in range(len(boundaries) - 1):
         b_start, b_end = boundaries[i], boundaries[i + 1]
 
-        #split large text
+        # split large text
         if b_end - b_start > max_size:
             save_prev_chunk(b_start)
             chunks.extend(_split_large_block(file_path, text, b_start, b_end, max_size))
             cur_start = b_end
-        
+
         elif b_end - cur_start > max_size:
             save_prev_chunk(b_start)
 
@@ -124,9 +125,8 @@ def chunk_file(file_path: str, text: str, max_size: int) -> List[chunk]:
     return chunks
 
 
-
-#it returns somth like 
-# chunks = [chunk1(path1, start, end , text), 
+# it returns somth like
+# chunks = [chunk1(path1, start, end , text),
 #           chunk2(path2, start, end , text),
 #            chunk3(path3, start, end , text) ....] each one dont excued max size
-# so each file text split to multi list if multi chunks like that 
+# so each file text split to multi list if multi chunks like that

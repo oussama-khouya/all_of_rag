@@ -10,13 +10,13 @@ corpus = [
 query = "windy london"
 
 
-tokenized_corpus = [doc.lower().split() for doc in corpus ]
+tokenized_corpus = [doc.lower().split() for doc in corpus]
 tokenized_query = query.split()
 
 
-#build bm25
-# here it just precalculte 
-#the tf of each word in the whole corpus (TF IDF )
+# build bm25
+# here it just precalculte
+# the tf of each word in the whole corpus (TF IDF )
 bm25 = BM25Okapi(tokenized_corpus)
 scores = bm25.get_scores(tokenized_query)
 top_docs = bm25.get_top_n(tokenized_query, corpus, n=1)
