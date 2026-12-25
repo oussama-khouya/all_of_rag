@@ -9,8 +9,8 @@ import fire
 
 from src.answer_generation import generate_answer, run_answer_dataset
 from src.evaluation import run_evaluate
-from src.indexing import run_index
-from src.retriever import run_search_dataset, search_with_cache  # BONUS 4: cached search
+from src.indexing import load_index, run_index
+from src.retriever import build_bm25, run_search_dataset, search
 
 # we use a fire module from google that let us  build cli auto
 # we just make a class and each method inside that calss
@@ -23,7 +23,6 @@ class CLI:
     # uv run python -m src index
     # uv run python -m src index --max_chunk_size=1000 override it
     # BONUS 1: pass --semantic to also build embeddings.npy
-    # BONUS 3: incremental indexing runs automatically when re-running index
     def index(self, max_chunk_size: int = 2000, semantic: bool = False) -> None:
         """Ingest data/raw/ and build the index under data/processed/.
 
@@ -33,7 +32,7 @@ class CLI:
         """
         run_index("data/raw", max_chunk_size, semantic=semantic)
 
-    # BONUS 1/2/4: --mode supports "bm25" (default), "semantic", or "hybrid"
+    # BONUS 1/2: --mode supports "bm25" (default), "semantic", or "hybrid"
     def search(self, query: str, k: int = 10, mode: str = "bm25") -> None:
         """Return the top-k sources for a single query.
 
@@ -43,10 +42,9 @@ class CLI:
             mode: Retrieval mode ("bm25", "semantic", or "hybrid").
         """
         try:
-            # BONUS 4: Uses cached index and on-disk query cache
-            results, cache_hit = search_with_cache(query, k, mode=mode)
-            if cache_hit:
-                print("(cache hit)")
+            chunks, tokenized = load_index()
+            bm25 = build_bm25(tokenized)
+            results = search(query, chunks, bm25, k, mode=mode)
             if not results:
                 print("No results found.")
                 return
@@ -85,8 +83,9 @@ class CLI:
             mode: Retrieval mode ("bm25", "semantic", or "hybrid").
         """
         try:
-            # BONUS 4: Reuse cached search results when available
-            sources, _ = search_with_cache(query, k, mode=mode)
+            chunks, tokenized = load_index()
+            bm25 = build_bm25(tokenized)
+            sources = search(query, chunks, bm25, k, mode=mode)
             print(generate_answer(query, sources))
         except Exception as e:
             print(f"Error during answer: {e}")

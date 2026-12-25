@@ -255,9 +255,9 @@ uv run python -m src evaluate \
 
 ## Bonus Features
 
-Four lightweight bonus features were added while keeping the mandatory BM25 pipeline fast and unchanged by default:
+Two lightweight bonus features were added while keeping the mandatory BM25 pipeline fast and unchanged by default:
 
-1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) on CPU with built-in `model.encode(..., normalize_embeddings=True)` and `model.similarity()`. Vectors are saved to `data/processed/embeddings.npy`.
+1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) on CPU with built-in `model.encode_document()`, `model.encode_query()`, and `model.similarity()`. Vectors are saved to `data/processed/embeddings.npy`.
    ```bash
    uv run python -m src index --semantic
    uv run python -m src search "How to configure OpenAI server?" --k 10 --mode semantic
@@ -270,13 +270,6 @@ Four lightweight bonus features were added while keeping the mandatory BM25 pipe
      --k 10 --mode hybrid \
      --save_directory data/output/search_results/UnansweredQuestions
    ```
-3. **Incremental Indexing (`src/indexing.py`)**: Tracks per-file `st_mtime_ns` inside `index.pkl`. Re-running `index` skips unchanged files and only re-chunks/re-tokenizes modified or new files while dropping deleted ones.
-   ```bash
-   uv run python -m src index
-   ```
-4. **Caching (`src/retriever.py`, `src/semantic.py`)**:
-   - **In-memory cache**: Loaded index, BM25 object, and embeddings are reused in memory until their file modification time changes.
-   - **On-disk query cache**: Repeated CLI queries are cached in `data/processed/query_cache.json` and automatically invalidated when the index or embeddings change.
 
 ### Bonus Retrieval Benchmark (Public Datasets)
 
