@@ -257,7 +257,7 @@ uv run python -m src evaluate \
 
 Four lightweight bonus features were added while keeping the mandatory BM25 pipeline fast and unchanged by default:
 
-1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers/all-MiniLM-L6-v2` on CPU via the existing `transformers` + `torch` + `numpy` stack (mean pooling + L2 normalization). Vectors are saved to `data/processed/embeddings.npy`.
+1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) on CPU with built-in `model.encode(..., normalize_embeddings=True)` and `model.similarity()`. Vectors are saved to `data/processed/embeddings.npy`.
    ```bash
    uv run python -m src index --semantic
    uv run python -m src search "How to configure OpenAI server?" --k 10 --mode semantic
