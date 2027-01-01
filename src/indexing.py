@@ -142,16 +142,13 @@ def load_index(
 # call all other functions:
 # build the index (chunks, tokenized) and save it into pickle
 def run_index(
-    corpus_dir: str = "data/raw",
-    max_chunk_size: int = 2000,
-    semantic: bool = False,  # BONUS 1: pass True to also build embeddings.npy
+    corpus_dir: str = "data/raw", max_chunk_size: int = 2000
 ) -> None:
     """Ingest corpus directory and save index under data/processed/.
 
     Args:
         corpus_dir: Directory containing raw files.
         max_chunk_size: Maximum chunk size in characters.
-        semantic: If True, also build semantic embeddings on CPU (BONUS 1).
     """
     if not os.path.isdir(corpus_dir):
         print(f"Error: corpus directory '{corpus_dir}' not found.")
@@ -159,13 +156,6 @@ def run_index(
     try:
         chunks, tokenized = build_index(corpus_dir, max_chunk_size)
         save_index(chunks, tokenized)
-
-        # BONUS 1: Build semantic embeddings only when --semantic is passed
-        if semantic:
-            from src.semantic import build_embeddings
-
-            build_embeddings(chunks)
-
         print("Ingestion complete! Indices saved under data/processed/")
     except Exception as e:
         print(f"Error during indexing: {e}")

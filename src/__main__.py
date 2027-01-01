@@ -22,29 +22,25 @@ class CLI:
 
     # uv run python -m src index
     # uv run python -m src index --max_chunk_size=1000 override it
-    # BONUS 1: pass --semantic to also build embeddings.npy
-    def index(self, max_chunk_size: int = 2000, semantic: bool = False) -> None:
+    def index(self, max_chunk_size: int = 2000) -> None:
         """Ingest data/raw/ and build the index under data/processed/.
 
         Args:
             max_chunk_size: Maximum chunk size in characters.
-            semantic: If True, also build semantic embeddings (BONUS 1).
         """
-        run_index("data/raw", max_chunk_size, semantic=semantic)
+        run_index("data/raw", max_chunk_size)
 
-    # BONUS 1/2: --mode supports "bm25" (default), "semantic", or "hybrid"
-    def search(self, query: str, k: int = 10, mode: str = "bm25") -> None:
+    def search(self, query: str, k: int = 10) -> None:
         """Return the top-k sources for a single query.
 
         Args:
             query: The search query string.
             k: Number of results to return.
-            mode: Retrieval mode ("bm25", "semantic", or "hybrid").
         """
         try:
             chunks, tokenized = load_index()
             bm25 = build_bm25(tokenized)
-            results = search(query, chunks, bm25, k, mode=mode)
+            results = search(query, chunks, bm25, k)
             if not results:
                 print("No results found.")
                 return
@@ -56,13 +52,12 @@ class CLI:
         except Exception as e:
             print(f"Error during search: {e}")
 
-    # uv run python -m src search_dataset data/questions.json --mode hybrid
+    # uv run python -m src search_dataset data/questions.json
     def search_dataset(
         self,
         dataset_path: str,
         k: int = 10,
         save_directory: str = "data/output/search_results",
-        mode: str = "bm25",  # BONUS 1/2
     ) -> None:
         """Run search over a whole dataset and write a StudentSearchResults JSON.
 
@@ -70,22 +65,20 @@ class CLI:
             dataset_path: Path to dataset JSON file.
             k: Number of results per question.
             save_directory: Output directory for results.
-            mode: Retrieval mode ("bm25", "semantic", or "hybrid").
         """
-        run_search_dataset(dataset_path, k, save_directory, mode=mode)
+        run_search_dataset(dataset_path, k, save_directory)
 
-    def answer(self, query: str, k: int = 10, mode: str = "bm25") -> None:
+    def answer(self, query: str, k: int = 10) -> None:
         """Answer a single query using retrieved context.
 
         Args:
             query: The question to answer.
             k: Number of sources to retrieve.
-            mode: Retrieval mode ("bm25", "semantic", or "hybrid").
         """
         try:
             chunks, tokenized = load_index()
             bm25 = build_bm25(tokenized)
-            sources = search(query, chunks, bm25, k, mode=mode)
+            sources = search(query, chunks, bm25, k)
             print(generate_answer(query, sources))
         except Exception as e:
             print(f"Error during answer: {e}")
@@ -115,6 +108,45 @@ class CLI:
             dataset_path: Path to ground-truth dataset JSON.
         """
         run_evaluate(student_search_results_path, dataset_path)
+
+    # SEMANTIC INDEXING 
+    def index_semantic(self) -> None:
+        """Build semantic embeddings tensor under data/processed/embeddings.pt """
+        try:
+            from src.semantic import run_semantic_index
+
+            run_semantic_index()
+        except Exception as e:
+            print(f"Error during semantic indexing: {e}")
+
+    def search_semantic(self, query: str, k: int = 10) -> None:
+        """Return top-k sources using semantic embeddings """
+        try:
+            from src.semantic import semantic_search
+
+            results = semantic_search(query, k)
+            if not results:
+                print("No results found.")
+                return
+            for file_path, start, end in results:
+                print(f"{file_path} [{start}:{end}]")
+        except Exception as e:
+            print(f"Error during semantic search: {e}")
+
+   # SEARCH HYBRID 
+    def search_hybrid(self, query: str, k: int = 10) -> None: 
+        """Return top-k sources combining BM25 and semantic rankings (BONUS 2)."""
+        try: 
+            from src.hybrid import hybrid_search 
+
+            results = hybrid_search(query, k) 
+            if not results: 
+                print("No results found.") 
+                return  
+            for file_path, start, end in results:  
+                print(f"{file_path} [{start}:{end}]")  
+        except Exception as e: 
+            print(f"Error during hybrid search: {e}")  
 
 
 def main() -> None:

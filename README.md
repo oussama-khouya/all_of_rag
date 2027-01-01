@@ -255,20 +255,16 @@ uv run python -m src evaluate \
 
 ## Bonus Features
 
-Two lightweight bonus features were added while keeping the mandatory BM25 pipeline fast and unchanged by default:
+Both bonus features live in their own standalone modules (`src/semantic.py` and `src/hybrid.py`), leaving all mandatory modules and commands completely untouched:
 
-1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) on CPU with built-in `model.encode_document()`, `model.encode_query()`, and `model.similarity()`. Vectors are saved to `data/processed/embeddings.npy`.
+1. **Semantic Embeddings (`src/semantic.py`)**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) on CPU with built-in `model.encode_document()`, `model.encode_query()`, and `model.similarity()`. Vectors are saved as a PyTorch tensor in `data/processed/embeddings.pt`.
    ```bash
-   uv run python -m src index --semantic
-   uv run python -m src search "How to configure OpenAI server?" --k 10 --mode semantic
+   uv run python -m src index_semantic
+   uv run python -m src search_semantic "How to configure OpenAI server?" --k 10
    ```
-2. **Hybrid Retrieval (`src/retriever.py`)**: Combines BM25 lexical rankings and semantic vector rankings using Reciprocal Rank Fusion (`1 / (60 + rank)`).
+2. **Hybrid Retrieval (`src/hybrid.py`)**: Combines mandatory BM25 and Bonus 1 semantic rankings using Reciprocal Rank Fusion (`1 / (60 + rank)`).
    ```bash
-   uv run python -m src search "How to configure OpenAI server?" --k 10 --mode hybrid
-   uv run python -m src search_dataset \
-     --dataset_path data/datasets/UnansweredQuestions/dataset_docs_public.json \
-     --k 10 --mode hybrid \
-     --save_directory data/output/search_results/UnansweredQuestions
+   uv run python -m src search_hybrid "How to configure OpenAI server?" --k 10
    ```
 
 ### Bonus Retrieval Benchmark (Public Datasets)
