@@ -65,7 +65,7 @@ def search(
     if not any(s > 0 for s in scores):
         return []
 
-    # Get top-k indices sorted by score (descending)
+    # sort the index based on the score
     top_indices = sorted(
         range(len(scores)), key=lambda i: scores[i], reverse=True
     )[:k]

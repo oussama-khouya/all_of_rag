@@ -5,27 +5,28 @@ Formula: score(chunk) = 1 / (60 + rank_bm25) + 1 / (60 + rank_semantic)
 We use ranks (0, 1, 2...) instead of raw scores because BM25 and cosine
 similarity are on different scales.
 """
-from typing import Dict, List, Tuple 
+from typing import Dict, List
 
-import torch  
+import torch
 
-from src.indexing import load_index, tokenize  
-from src.retriever import build_bm25  
-from src.semantic import load_embeddings, semantic_similarity_scores 
+from src.indexing import load_index, tokenize
+from src.models import MinimalSource
+from src.retriever import build_bm25
+from src.semantic import load_embeddings, semantic_similarity_scores
 
-#standard RRF smoothing constant
-RRF_K = 60  
+# standard RRF smoothing constant
+RRF_K = 60
 
 
-def hybrid_search(query: str, k: int = 10) -> List[Tuple[str, int, int]]:  
-    """Return top-k (file_path, start, end) matches combining BM25 + semantic 
+def hybrid_search(query: str, k: int = 10) -> List[MinimalSource]:
+    """Return top-k MinimalSource matches combining BM25 + semantic.
 
     Args:
         query: Search query string.
         k: Number of results to return.
 
     Returns:
-        List of (file_path, first_character_index, last_character_index) tuples.
+        List of MinimalSource objects.
     """
     if k <= 0 or not query.strip(): 
         return [] 
@@ -69,6 +70,13 @@ def hybrid_search(query: str, k: int = 10) -> List[Tuple[str, int, int]]:
         rrf_scores[idx] = rrf_scores.get(idx, 0.0) + 1.0 / (RRF_K + rank)  # BONUS 2
 
     # Step 4: sort by combined score (highest first) and return top k
-    ranked = sorted(rrf_scores, key=lambda i: rrf_scores[i], reverse=True)[:k] 
-    return [(chunks[i][0], chunks[i][1], chunks[i][2]) for i in ranked]  # returns minimal_source
+    ranked = sorted(rrf_scores, key=lambda i: rrf_scores[i], reverse=True)[:k]
+    return [
+        MinimalSource(
+            file_path=chunks[i][0],
+            first_character_index=chunks[i][1],
+            last_character_index=chunks[i][2],
+        )
+        for i in ranked
+    ]
 

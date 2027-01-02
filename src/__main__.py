@@ -128,25 +128,31 @@ class CLI:
             if not results:
                 print("No results found.")
                 return
-            for file_path, start, end in results:
-                print(f"{file_path} [{start}:{end}]")
+            for s in results:
+                print(
+                    f"{s.file_path} "
+                    f"[{s.first_character_index}:{s.last_character_index}]"
+                )
         except Exception as e:
             print(f"Error during semantic search: {e}")
 
-   # SEARCH HYBRID 
-    def search_hybrid(self, query: str, k: int = 10) -> None: 
+    # SEARCH HYBRID
+    def search_hybrid(self, query: str, k: int = 10) -> None:
         """Return top-k sources combining BM25 and semantic rankings (BONUS 2)."""
-        try: 
-            from src.hybrid import hybrid_search 
+        try:
+            from src.hybrid import hybrid_search
 
-            results = hybrid_search(query, k) 
-            if not results: 
-                print("No results found.") 
-                return  
-            for file_path, start, end in results:  
-                print(f"{file_path} [{start}:{end}]")  
-        except Exception as e: 
-            print(f"Error during hybrid search: {e}")  
+            results = hybrid_search(query, k)
+            if not results:
+                print("No results found.")
+                return
+            for s in results:
+                print(
+                    f"{s.file_path} "
+                    f"[{s.first_character_index}:{s.last_character_index}]"
+                )
+        except Exception as e:
+            print(f"Error during hybrid search: {e}")
 
 
 def main() -> None:

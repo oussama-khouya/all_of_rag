@@ -10,6 +10,7 @@ from typing import List, Optional
 import torch
 
 from src.chunking import chunk
+from src.models import MinimalSource
 
 EMBED_MODEL_PATH = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDINGS_PATH = "data/processed/embeddings.pt"
@@ -89,8 +90,8 @@ def run_semantic_index() -> None:
     build_embeddings(chunks)
 
 
-def semantic_search(query: str, k: int = 10) -> List[tuple[str, int, int]]:
-    """Return top-k (file_path, start, end) matches using embeddings.pt """
+def semantic_search(query: str, k: int = 10) -> List[MinimalSource]:
+    """Return top-k MinimalSource matches using embeddings.pt."""
     from src.indexing import load_index
 
     if k <= 0 or not query.strip():
@@ -105,5 +106,13 @@ def semantic_search(query: str, k: int = 10) -> List[tuple[str, int, int]]:
         )
 
     scores = semantic_similarity_scores(query, embeddings)
-    top_indices = torch.topk(scores, k=50).indices.tolist()
-    return [(chunks[i][0], chunks[i][1], chunks[i][2]) for i in top_indices]
+    top_k = min(k, len(chunks))
+    top_indices = torch.topk(scores, k=top_k).indices.tolist()
+    return [
+        MinimalSource(
+            file_path=chunks[i][0],
+            first_character_index=chunks[i][1],
+            last_character_index=chunks[i][2],
+        )
+        for i in top_indices
+    ]

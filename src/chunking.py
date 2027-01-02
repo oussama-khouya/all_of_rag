@@ -42,7 +42,7 @@ def _find_boundaries(text: str, is_python: bool) -> List[int]:
 
 # we build a function that split large blocks
 # that exside the max chunk size
-# split it a new line to not split in the middle of the line
+# split it at new line to not split in the middle of the line
 
 def _split_large_block(
     file_path: str, text: str, start: int, end: int, max_size: int
@@ -112,12 +112,12 @@ def chunk_file(file_path: str, text: str, max_size: int) -> List[chunk]:
     for i in range(len(boundaries) - 1):
         b_start, b_end = boundaries[i], boundaries[i + 1]
 
-        # split large text
+        # check if a block exseed max size
         if b_end - b_start > max_size:
             save_prev_chunk(b_start)
             chunks.extend(_split_large_block(file_path, text, b_start, b_end, max_size))
             cur_start = b_end
-
+        # check if the combined small chunks exseed max size
         elif b_end - cur_start > max_size:
             save_prev_chunk(b_start)
 
